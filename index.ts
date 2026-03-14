@@ -16,7 +16,6 @@ import {
   StringEnum,
   type Model,
 } from "@mariozechner/pi-ai";
-import z from "zod/v3";
 
 const customModel: Model<"openai-completions"> = {
   id: "qwen3.5-plus",
@@ -34,6 +33,9 @@ const customModel: Model<"openai-completions"> = {
   maxTokens: 32000,
   reasoning: true,
   input: ["text"],
+  compat: {
+    supportsDeveloperRole: false,
+  },
 };
 // Fully typed with auto-complete support for both providers and models
 const model = customModel;
@@ -53,9 +55,11 @@ const tools: Tool[] = [
   },
   {
     name: "excute",
-    description: "excute a Shell command",
+    description: "Execute a Shell command",
     parameters: Type.Object({
-      command: Type.String().describe("The shell command to execute"),
+      command: Type.String({
+        description: "The shell command to execute",
+      }),
     }),
   },
 ];
@@ -66,8 +70,7 @@ const context: Context = {
   messages: [
     {
       role: "user",
-      content:
-        "What time is it in Shanghai? 使用中文回答我,然后告诉我你是怎么知道的",
+      content: "获取当前时间(Shanghai)并执行一个随机的shell命令,并告诉我结果",
       timestamp: Date.now(),
     },
   ],
@@ -131,10 +134,29 @@ for await (const event of s) {
 const finalMessage = await s.result();
 context.messages.push(finalMessage);
 
+function addToolResult(
+  context: Context,
+  call: { id: string; name: string },
+  result: {
+    type: "text";
+    tool_name: string;
+    text: string;
+  }[],
+) {
+  context.messages.push({
+    role: "toolResult",
+    toolCallId: call.id,
+    toolName: call.name,
+    content: result,
+    isError: false,
+    timestamp: Date.now(),
+  });
+}
+
 // Handle tool calls if any
 const toolCalls = finalMessage.content.filter((b) => b.type === "toolCall");
-let result = [];
 for (const call of toolCalls) {
+  let result = [];
   // Execute the tool
   switch (call.name) {
     case "get_time": {
@@ -153,31 +175,36 @@ for (const call of toolCalls) {
     case "excute": {
       // Handle the excute tool call
       const command = call.arguments.command;
+      console.log(`[Tool excute] command: ${JSON.stringify(command)}`);
       try {
-        const output = await $(command).text();
-        result.push(output);
+        const output = await $`sh -c ${command}`.text();
+        // console.log(`Command output: ${output}`);
+        result.push({
+          type: "text",
+          tool_name: call.name,
+          text: `Command output:\n${output}`,
+        });
       } catch (e: any) {
-        result.push(`Error: ${e.message}`);
+        console.error(`[Tool excute] error: ${e?.message ?? e}`);
+        result.push({
+          type: "text",
+          tool_name: call.name,
+          text: `Error: ${e.message}`,
+        });
       }
       break;
     }
   }
 
   // Add tool result to context (supports text and images)
-  context.messages.push({
-    role: "toolResult",
-    toolCallId: call.id,
-    toolName: call.name,
-    content: [{ type: "text", text: result.join("\n") }],
-    isError: false,
-    timestamp: Date.now(),
-  });
+  addToolResult(context, call, result);
 }
 
 // Continue if there were tool calls
 if (toolCalls.length > 0) {
   const continuation = await complete(model, context);
   context.messages.push(continuation);
+  writer.write(JSON.stringify(continuation) + "\n");
   console.log("After tool execution:", continuation.content);
 }
 
