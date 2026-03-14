@@ -1,0 +1,6 @@
+{
+    "API_KEY":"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",
+    "Provider":"OpenRouter",
+    "API_URL":"https://api.openai.com/v1/chat/completions",
+    "Model":"z-ai/glm-4.5-air:free"
+}
