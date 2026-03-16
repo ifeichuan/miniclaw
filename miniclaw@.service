@@ -1,0 +1,23 @@
+[Unit]
+Description=MiniClaw AI Assistant Daemon
+After=network.target
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/home/%i/Document/miniclaw
+ExecStart=/usr/local/bin/bun run src/server/daemon.ts
+Restart=on-failure
+RestartSec=5
+Environment=NODE_ENV=production
+EnvironmentFile=-/home/%i/Document/miniclaw/.env
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/%i/.local/share/miniclaw
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

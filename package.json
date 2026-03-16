@@ -7,6 +7,14 @@
   "bin": {
     "miniclaw": "src/cli/index.ts"
   },
+  "scripts": {
+    "chat": "bun run src/cli/index.ts chat",
+    "run": "bun run src/cli/index.ts run",
+    "daemon": "bun run src/cli/index.ts daemon",
+    "tui": "bun run src/cli/index.ts tui",
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },

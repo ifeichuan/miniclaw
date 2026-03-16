@@ -137,28 +137,28 @@ src/
 
 ### M1：CLI MVP（核心引擎与命令行）
 - [x] 引入 `@mariozechner/pi-agent-core` 和 `@mariozechner/pi-coding-agent` 依赖。
-- [ ] 封装 `src/core/engine.ts`，集成核心 Agent 和工具集。
-- [ ] 实现基于纯文件系统 JSONL 的上下文持久化（`src/core/session.ts`）。
-- [ ] CLI 命令：`miniclaw chat` 和 `miniclaw run` (支持 `--mode json -p` 供子进程调用)。
+- [x] 封装 `src/core/engine.ts`，集成核心 Agent 和工具集。
+- [x] 实现基于纯文件系统 JSONL 的上下文持久化（`src/core/session.ts`）。
+- [x] CLI 命令：`miniclaw chat` 和 `miniclaw run` (支持 `--mode json -p` 供子进程调用)。
 
 ### M2：进程级隔离与 Subagent
-- [ ] 实现 `subagent` 工具，通过 `Bun.spawn` 调用 `miniclaw run`。
-- [ ] 实现主进程与子进程之间的 JSON Stream 通信解析。
-- [ ] 支持单任务 (Single) 和并行任务 (Parallel) 的子 Agent 编排。
-- [ ] 实现基于纯文件系统的层级 Session 追踪（`parentSession`）。
+- [x] 实现 `subagent` 工具，通过 `Bun.spawn` 调用 `miniclaw run`。
+- [x] 实现主进程与子进程之间的 JSON Stream 通信解析。
+- [x] 支持单任务 (Single) 和并行任务 (Parallel) 的子 Agent 编排。
+- [x] 实现基于纯文件系统的层级 Session 追踪（`parentSession`）。
 
 ### M3：Daemon 化与异步调度
-- [ ] 编写 `server/daemon.ts`，使用 `Bun.serve()` 启动本地服务。
-- [ ] 实现异步轮询器（Scheduler），替代阻塞循环。
-- [ ] 引入 SQLite 记录消息游标，实现崩溃恢复。
-- [ ] 提供 WebSocket 接口，广播 Core Engine 的事件流。
+- [x] 编写 `server/daemon.ts`，使用 `Bun.serve()` 启动本地服务。
+- [x] 实现异步轮询器（Scheduler），替代阻塞循环。
+- [x] 引入 SQLite 记录消息游标，实现崩溃恢复。
+- [x] 提供 WebSocket 接口，广播 Core Engine 的事件流。
 
 ### M4：TUI 与多端接入
-- [ ] 编写 TUI 客户端，通过 WebSocket 连接 Daemon。
-- [ ] TUI 界面展示流式输出、工具调用状态、Token 消耗。
-- [ ] 渠道适配器（Telegram/飞书）接入 Daemon。
+- [x] 编写 TUI 客户端，通过 WebSocket 连接 Daemon。
+- [x] TUI 界面展示流式输出、工具调用状态、Token 消耗。
+- [x] 渠道适配器（Telegram/飞书）接入 Daemon。
 
 ### M5：工程化与安全
-- [ ] 工具参数校验与错误回传。
-- [ ] Provider 429/超时重试机制。
-- [ ] Systemd 服务配置脚本。
+- [x] 工具参数校验与错误回传。
+- [x] Provider 429/超时重试机制。
+- [x] Systemd 服务配置脚本。
